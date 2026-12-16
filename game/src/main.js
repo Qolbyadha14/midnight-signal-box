@@ -167,9 +167,9 @@ function drawMarkers(c, originX, now) {
     const age = now - (state.foundAt[d.id] ?? -10000);
     const pop = age < 320 ? 1 + 0.45 * (1 - age / 320) : 1;
     const r = (d.r - 6) * pop;
-    glow(c, originX + d.x, LAYOUT.panelY + d.y, r + 16, 'rgba(242,181,68,0.28)');
+    glow(c, originX + d.x, LAYOUT.panelY + d.y, r + 12, 'rgba(242,181,68,0.18)');
     c.beginPath(); c.arc(originX + d.x, LAYOUT.panelY + d.y, r, 0, Math.PI * 2);
-    c.strokeStyle = GOLD; c.lineWidth = 4.5; c.stroke();
+    c.strokeStyle = GOLD; c.lineWidth = 3.5; c.stroke();
     c.beginPath(); c.arc(originX + d.x, LAYOUT.panelY + d.y, r, 0, Math.PI * 2);
     c.strokeStyle = 'rgba(255,247,230,0.9)'; c.lineWidth = 1.6; c.stroke();
     const bx = originX + d.x + r * 0.72, by = LAYOUT.panelY + d.y - r * 0.72;

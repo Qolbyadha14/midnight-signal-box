@@ -44,7 +44,13 @@ all sound is synthesised WebAudio (a brass bell that climbs with your combo).
 - `main.ts` — copies `game/` + `screenshots/` to `/output` and writes the
   dossier with the vendored kit library (`vendor/makefun-game.ts`, unchanged)
 
+The differences layer the obvious (a vanished cat) among the quieter
+kind — a bunting bulb colour order that rotates, a lit carriage window
+that goes dark, a mug, strap and hat feather that change colour — so the
+hunt stays fair but never trivial.
+
 Run the hand-in locally with `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`.
 Screenshots in `screenshots/` are real renders of the game at 1280×720:
-cover mid-hunt on the platform, a live hint in the signal box, six of nine
-found in the carriage, and the stamped ledger at the end.
+the platform with one find ringed and four still hiding, a live hint in
+the untouched signal box, two of nine found in the carriage, and the
+stamped ledger at the end.

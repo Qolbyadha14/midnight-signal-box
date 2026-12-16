@@ -75,7 +75,7 @@ function person(c, x, y, s, coat, hat) {
   line(c, 8, 2, 20, 28, coat, 8);
   c.restore();
 }
-function hangingBulbs(c, x1, x2, y, sag, n) {
+function hangingBulbs(c, x1, x2, y, sag, n, palette) {
   c.beginPath();
   c.moveTo(x1, y);
   c.quadraticCurveTo((x1 + x2) / 2, y + sag * 2, x2, y);
@@ -84,8 +84,12 @@ function hangingBulbs(c, x1, x2, y, sag, n) {
     const t = i / n;
     const x = (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * ((x1 + x2) / 2) + t * t * x2;
     const yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y;
-    glow(c, x, yy + 9, 26, 'rgba(242,181,68,0.35)');
-    circ(c, x, yy + 9, 4.5, '#ffd98a');
+    const col = palette ? palette[(i - 1) % palette.length] : '#ffd98a';
+    glow(c, x, yy + 9, 26, palette ? 'rgba(255,220,170,0.22)' : 'rgba(242,181,68,0.35)');
+    circ(c, x, yy + 9, palette ? 6.5 : 4.5, col);
+    if (palette) { // pale core so each coloured bulb still reads as lit
+      circ(c, x, yy + 9, 2, 'rgba(255,247,230,0.9)');
+    }
   }
 }
 
@@ -139,19 +143,19 @@ function drawPlatform(c, changed) {
   circ(c, 105, 205, 3.5, INK);
 
   // refreshment poster — difference: tea becomes pie
-  rr(c, 146, 280, 62, 74, 3); fill(c, CREAM);
-  rr(c, 146, 280, 62, 74, 3); c.strokeStyle = '#8a6a3b'; c.lineWidth = 3; c.stroke();
-  text(c, changed('poster') ? 'HOT PIE' : 'HOT TEA', 177, 298, 15, RED);
+  rr(c, 140, 280, 68, 74, 3); fill(c, CREAM);
+  rr(c, 140, 280, 68, 74, 3); c.strokeStyle = '#8a6a3b'; c.lineWidth = 3; c.stroke();
+  text(c, changed('poster') ? 'HOT PIE' : 'HOT TEA', 174, 298, 14, RED, 'center', '700', 58);
   if (changed('poster')) { // pie slice
-    c.beginPath(); c.moveTo(158, 334); c.lineTo(196, 334); c.lineTo(177, 312); c.closePath(); fill(c, '#e0a458');
-    c.beginPath(); c.arc(177, 334, 19, Math.PI, 0); fill(c, '#b96f35');
+    c.beginPath(); c.moveTo(155, 334); c.lineTo(193, 334); c.lineTo(174, 312); c.closePath(); fill(c, '#e0a458');
+    c.beginPath(); c.arc(174, 334, 19, Math.PI, 0); fill(c, '#b96f35');
   } else { // teacup with steam
-    rr(c, 160, 318, 32, 16, 4); fill(c, TEAL);
-    c.beginPath(); c.arc(196, 326, 6, -1.2, 1.2); c.strokeStyle = TEAL; c.lineWidth = 4; c.stroke();
-    line(c, 168, 310, 172, 302, 'rgba(90,90,120,0.7)', 3);
-    line(c, 181, 310, 185, 302, 'rgba(90,90,120,0.7)', 3);
+    rr(c, 157, 318, 32, 16, 4); fill(c, TEAL);
+    c.beginPath(); c.arc(193, 326, 6, -1.2, 1.2); c.strokeStyle = TEAL; c.lineWidth = 4; c.stroke();
+    line(c, 165, 310, 169, 302, 'rgba(90,90,120,0.7)', 3);
+    line(c, 178, 310, 182, 302, 'rgba(90,90,120,0.7)', 3);
   }
-  text(c, '2d', 177, 346, 12, INK);
+  text(c, '2d', 174, 346, 12, INK);
 
   // signal gantry — difference: green drops to red
   line(c, 258, 356, 258, 118, '#20263f', 8);
@@ -194,7 +198,10 @@ function drawPlatform(c, changed) {
     circ(c, wx, 366, 6, GOLD);
   }
   line(c, 352, 366, 436, 366, '#c8ccd8', 5); // coupling rod
-  hangingBulbs(c, 300, 590, 150, 16, 8);
+  // bunting over the train — difference: the bulb colour order rotates
+  const buntingA = ['#d94f3d', '#f2b544', '#2e7f86', '#f2b544', '#d94f3d', '#f2b544', '#2e7f86'];
+  const buntingB = ['#2e7f86', '#d94f3d', '#f2b544', '#2e7f86', '#f2b544', '#d94f3d', '#f2b544'];
+  hangingBulbs(c, 300, 590, 150, 16, 8, changed('bunting') ? buntingB : buntingA);
 
   // platform foreground: planks, puddles, crates, bench, trolley, porter
   c.fillStyle = '#3a2f45'; c.fillRect(0, 398, PANEL.w, PANEL.h - 398);
@@ -217,19 +224,17 @@ function drawPlatform(c, changed) {
   else { // paw prints where she sat
     for (const [px, py] of [[128, 410], [148, 414], [168, 410]]) circ(c, px, py, 4, 'rgba(246,234,210,0.55)');
   }
-  // luggage trolley — difference: the red suitcase is taken
+  // luggage trolley with its red case (the same in both panels)
   line(c, 214, 486, 302, 486, '#20263f', 7);
   circ(c, 228, 500, 11, '#141a33'); circ(c, 290, 500, 11, '#141a33');
   line(c, 302, 486, 322, 442, '#20263f', 6);
-  rr(c, 218, 448, 76, 38, 6); fill(c, '#8a653f'); // brown case (always)
+  rr(c, 218, 448, 76, 38, 6); fill(c, '#8a653f'); // brown case
   line(c, 218, 467, 294, 467, 'rgba(0,0,0,0.35)', 4);
   rr(c, 246, 448, 10, 38, 2); fill(c, '#5d3b3a');
-  if (!changed('suitcase')) {
-    rr(c, 226, 410, 62, 38, 6); fill(c, RED); // red case on top
-    line(c, 226, 429, 288, 429, 'rgba(0,0,0,0.3)', 4);
-    rr(c, 248, 402, 20, 10, 4); c.strokeStyle = '#7a2a20'; c.lineWidth = 4; c.stroke();
-    circ(c, 240, 420, 6, CREAM); text(c, 'PARIS', 272, 438, 9, CREAM);
-  }
+  rr(c, 226, 410, 62, 38, 6); fill(c, RED); // red case on top
+  line(c, 226, 429, 288, 429, 'rgba(0,0,0,0.3)', 4);
+  rr(c, 248, 402, 20, 10, 4); c.strokeStyle = '#7a2a20'; c.lineWidth = 4; c.stroke();
+  circ(c, 240, 420, 6, CREAM); text(c, 'PARIS', 272, 438, 9, CREAM);
   person(c, 368, 430, 1.18, '#2c3a6e', '#4a5178'); // porter watching the train
   rr(c, 338, 468, 32, 24, 3); fill(c, '#5d3b3a'); // his satchel
   circ(c, 368, 384, 4.5, GOLD); // porter's cap badge
@@ -243,7 +248,7 @@ function drawSignalBox(c, changed) {
   c.fillStyle = '#33241a'; c.fillRect(0, 462, PANEL.w, 58); // floor
   for (let i = 0; i < 8; i++) line(c, 0, 470 + i * 7, PANEL.w, 470 + i * 7, 'rgba(255,220,170,0.07)', 2);
 
-  // big window with the line outside — difference: the train leaves
+  // big window with the line outside
   rr(c, 176, 34, 248, 196, 6); fill(c, '#1a2350');
   c.save(); rr(c, 176, 34, 248, 196, 6); c.clip();
   const wg = c.createLinearGradient(0, 34, 0, 230);
@@ -254,17 +259,19 @@ function drawSignalBox(c, changed) {
   c.beginPath(); c.moveTo(176, 196); c.quadraticCurveTo(300, 160, 424, 192);
   c.lineTo(424, 230); c.lineTo(176, 230); fill(c, '#232a52');
   line(c, 176, 216, 424, 206, '#c8ccd8', 3); line(c, 176, 226, 424, 216, '#8a90a8', 3);
-  if (!changed('windowTrain')) {
-    rr(c, 238, 148, 150, 44, 10); fill(c, '#35607e');
-    rr(c, 238, 148, 150, 12, 6); fill(c, '#4a7d9e');
-    for (let i = 0; i < 4; i++) { rr(c, 252 + i * 34, 158, 24, 20, 3); fill(c, '#ffd98a'); }
-    circ(c, 262, 198, 11, '#10182b'); circ(c, 356, 198, 11, '#10182b');
-    circ(c, 240, 172, 7, '#ffd98a'); glow(c, 240, 172, 30, 'rgba(255,217,138,0.5)');
-    for (let i = 0; i < 3; i++) circ(c, 368 + i * 18, 136 - i * 11, 9 + i * 4, 'rgba(240,240,248,0.45)');
-  } else {
-    glow(c, 300, 190, 40, 'rgba(255,217,138,0.18)'); // only lamp-light left on the rails
-    text(c, '· · ·', 300, 168, 26, 'rgba(246,234,210,0.5)');
+  // the train outside — difference: one lit carriage window goes dark
+  rr(c, 238, 148, 150, 44, 10); fill(c, '#35607e');
+  rr(c, 238, 148, 150, 12, 6); fill(c, '#4a7d9e');
+  for (let i = 0; i < 4; i++) {
+    const dark = i === 2 && changed('windowTrain');
+    rr(c, 252 + i * 34, 158, 24, 20, 3); fill(c, dark ? '#1a2350' : '#ffd98a');
+    if (dark) { // a blind pulled down, not just an empty pane
+      line(c, 252 + i * 34, 164, 276 + i * 34, 164, 'rgba(246,234,210,0.55)', 2.5);
+    }
   }
+  circ(c, 262, 198, 11, '#10182b'); circ(c, 356, 198, 11, '#10182b');
+  circ(c, 240, 172, 7, '#ffd98a'); glow(c, 240, 172, 30, 'rgba(255,217,138,0.5)');
+  for (let i = 0; i < 3; i++) circ(c, 368 + i * 18, 136 - i * 11, 9 + i * 4, 'rgba(240,240,248,0.45)');
   c.restore();
   rr(c, 176, 34, 248, 196, 6); c.strokeStyle = '#2c1c10'; c.lineWidth = 8; c.stroke();
   line(c, 300, 34, 300, 230, '#2c1c10', 6); line(c, 176, 132, 424, 132, '#2c1c10', 6);
@@ -289,8 +296,8 @@ function drawSignalBox(c, changed) {
   rr(c, 466, 92, 74, 96, 4); fill(c, CREAM);
   rr(c, 466, 92, 74, 26, 4); fill(c, RED);
   text(c, 'DEC', 503, 106, 15, CREAM);
-  text(c, changed('calendar') ? '17' : '16', 503, 152, 44, INK);
-  text(c, changed('calendar') ? 'THURSDAY' : 'WEDNESDAY', 503, 180, 10, '#6b5a3b');
+  text(c, changed('calendar') ? '17' : '16', 503, 150, 44, INK);
+  text(c, changed('calendar') ? 'THURSDAY' : 'WEDNESDAY', 503, 179, 9.5, '#6b5a3b', 'center', '700', 64);
   line(c, 482, 92, 482, 82, '#c8ccd8', 4); line(c, 524, 92, 524, 82, '#c8ccd8', 4);
 
   // hanging lamp + wall clock small
@@ -342,11 +349,12 @@ function drawSignalBox(c, changed) {
     c.beginPath(); c.arc(mx + 27, 360, 7, -1.2, 1.2); c.strokeStyle = col; c.lineWidth = 4; c.stroke();
   };
   mug(404, TEAL);
-  // side table by the rule book — difference: a visitor's red mug appears
+  // side table by the rule book — difference: the mug changes colour
   rr(c, 118, 372, 64, 10, 4); fill(c, '#6b4630');
   line(c, 128, 382, 128, 440, '#4a2f1e', 7); line(c, 172, 382, 172, 440, '#4a2f1e', 7);
-  if (changed('mug')) mug(138, RED);
-  else { rr(c, 132, 354, 36, 18, 3); fill(c, '#274156'); text(c, 'LOG', 150, 364, 10, CREAM); }
+  rr(c, 122, 358, 36, 14, 2); fill(c, '#274156'); // log book beside the mug
+  text(c, 'LOG', 140, 366, 8, CREAM);
+  mug(150, changed('mug') ? RED : TEAL);
   // log book open on desk
   rr(c, 516, 350, 58, 22, 3); fill(c, CREAM);
   line(c, 545, 350, 545, 372, '#c9b98f', 3);
@@ -364,7 +372,7 @@ function drawSignalBox(c, changed) {
     circ(c, lx + tilt, 388, 11, 'rgba(0,0,0,0)'); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2; c.stroke();
     text(c, String(i + 1), lx, 472, 13, CREAM);
   }
-  text(c, 'LEVER FRAME', 278, 500, 12, 'rgba(246,234,210,0.75)');
+  text(c, 'LEVER FRAME', 278, 509, 12, 'rgba(246,234,210,0.75)');
 
   // signalman's chair + cat — difference: paw raised
   rr(c, 486, 420, 66, 12, 4); fill(c, '#6b4630');
@@ -434,16 +442,13 @@ function drawCarriage(c, changed) {
     line(c, wx + 66, 132, wx + 66, 250, '#c8a86a', 4);
   }
 
-  // hanging straps — difference: one is taken
+  // hanging straps — difference: the middle loop turns crimson
   const strapX = [392, 452, 512];
   strapX.forEach((sx, i) => {
-    if (i === 1 && changed('strap')) {
-      circ(c, sx, 128, 5, '#c8a86a'); // bare hook left behind
-      return;
-    }
-    line(c, sx, 118, sx, 158, '#8a653f', 6);
+    const crimson = i === 1 && changed('strap');
+    line(c, sx, 118, sx, 158, crimson ? '#7a2436' : '#8a653f', 6);
     c.beginPath(); c.arc(sx, 176, 17, 0, Math.PI * 2);
-    c.strokeStyle = '#a87c4f'; c.lineWidth = 7; c.stroke();
+    c.strokeStyle = crimson ? '#c23b54' : '#a87c4f'; c.lineWidth = 7; c.stroke();
   });
   // carriage lamps
   for (const lx of [210, 404]) {
@@ -462,21 +467,21 @@ function drawCarriage(c, changed) {
   seat(28); seat(224); seat(420);
   // passenger 1: reading the paper — difference: headline changes
   person(c, 76, 356, 0.92, '#274156', '#141a33');
-  rr(c, 122, 302, 96, 62, 3); fill(c, CREAM);
-  rr(c, 122, 302, 96, 62, 3); c.strokeStyle = '#b8a888'; c.lineWidth = 2; c.stroke();
-  text(c, 'THE NIGHT MAIL', 170, 315, 10, INK);
-  text(c, changed('headline') ? 'CAT DRIVES' : 'TRAIN LATE', 170, 334, 14, RED);
-  text(c, changed('headline') ? 'THE EXPRESS!' : 'BY NINE MINS', 170, 351, 11, INK);
-  // passenger 2: sleeping lady — difference: hat feather vanishes
+  rr(c, 118, 302, 104, 62, 3); fill(c, CREAM);
+  rr(c, 118, 302, 104, 62, 3); c.strokeStyle = '#b8a888'; c.lineWidth = 2; c.stroke();
+  text(c, 'THE NIGHT MAIL', 170, 315, 9.5, INK, 'center', '700', 92);
+  text(c, changed('headline') ? 'CAT DRIVES' : 'TRAIN LATE', 170, 334, 13.5, RED, 'center', '700', 92);
+  text(c, changed('headline') ? 'THE EXPRESS!' : 'BY NINE MINS', 170, 351, 10.5, INK, 'center', '700', 92);
+  // passenger 2: sleeping lady
   person(c, 300, 360, 0.92, '#5d4a7a', '#3d2b4f');
   circ(c, 300, 316, 17, '#e8b98d');
   c.beginPath(); c.ellipse(300, 302, 30, 9, -0.12, 0, Math.PI * 2); fill(c, '#3d2b4f');
-  if (!changed('feather')) {
-    c.beginPath();
-    c.moveTo(320, 300); c.quadraticCurveTo(344, 274, 340, 254);
-    c.quadraticCurveTo(330, 276, 316, 294); c.closePath(); fill(c, TEAL);
-    line(c, 320, 300, 338, 260, 'rgba(20,26,51,0.5)', 2.5);
-  }
+  // hat feather — difference: teal becomes magenta
+  c.beginPath();
+  c.moveTo(320, 300); c.quadraticCurveTo(344, 274, 340, 254);
+  c.quadraticCurveTo(330, 276, 316, 294); c.closePath();
+  fill(c, changed('feather') ? '#e87aa8' : TEAL);
+  line(c, 320, 300, 338, 260, 'rgba(20,26,51,0.5)', 2.5);
   text(c, 'z', 336, 300, 20, 'rgba(246,234,210,0.85)');
   text(c, 'z', 350, 284, 14, 'rgba(246,234,210,0.6)');
   // table between seats 2 and 3 — differences: second teacup, flower opens
